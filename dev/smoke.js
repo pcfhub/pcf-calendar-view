@@ -362,6 +362,22 @@ check(
     `${plain.driven.passes} passes, calls: ${plain.calls().join(' ')}`,
 );
 
+/*
+ * **A canvas app hands an unset whole number over as `0`, never `null`** — the
+ * formula Studio writes for it, and `Blank()` arrives the same way. The clamp
+ * to one row then drew one event of the month.
+ */
+for (const unset of [0, -1]) {
+    const zeroPage = bind({ host: 'canvas', inputs: { pageSize: unset } });
+
+    check(
+        `a page size of ${unset} is unset, as a canvas app hands it over: nothing asked for, every event loaded`,
+        zeroPage.calls().filter((call) => call.startsWith('setPageSize')).length === 0
+            && zeroPage.props().rows.length === plain.props().rows.length,
+        `${zeroPage.props().rows.length} rows against ${plain.props().rows.length}, calls: ${zeroPage.calls().join(' ')}`,
+    );
+}
+
 check('finds the four roles by alias', plain.props().hasStart && plain.props().hasTitle && plain.props().hasEnd && plain.props().hasColor, JSON.stringify({
     start: plain.props().hasStart, title: plain.props().hasTitle, end: plain.props().hasEnd, color: plain.props().hasColor,
 }));

@@ -436,7 +436,9 @@ export class CalendarView implements ComponentFramework.ReactControl<IInputs, IO
     private applyPageSize(context: ComponentFramework.Context<IInputs>, dataset: DataSet): void {
         const raw = context.parameters.pageSize.raw;
 
-        if (raw === null || raw === undefined) {
+        // `0` is unset too: a canvas app hands an untouched whole number over
+        // as `0`, never `null`, and the clamp below made that one event.
+        if (raw === null || raw === undefined || raw <= 0) {
             this.appliedPageSize = dataset.paging.pageSize > 0 ? dataset.paging.pageSize : 0;
 
             return;
